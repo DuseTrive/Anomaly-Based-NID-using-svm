@@ -1,161 +1,127 @@
-# Anomaly Based Network Intrusion Detection Module based on Support Vector Machine Algorithm
-
-To accomplish its goals, this project will rely on the publicly available CSE-CIC-IDS 2018 dataset. This dataset contains a significant amount of network traffic data captured from a realistic environment, including labeled examples of both normal and anomalous network behavior. By utilizing this dataset, the project can test the effectiveness of its anomaly detection algorithms and refine them as necessary.
-
-The main focus of this project is on the SVM algorithm, which will be used to analyze and visualize the network traffic data. By leveraging the power of AI, the SVM algorithm can identify patterns and anomalies in the data that may be difficult for humans to detect. This approach offers an efficient and effective method for detecting network anomalies, which is essential for securing critical network infrastructures against potential attacks.
-
-In conclusion, this project aims to develop an innovative anomaly detection tool that utilizes the SVM algorithm and AI technology to detect and flag network anomalies. By providing a more intuitive and user-friendly interface for analyzing the results, the tool can be used to secure critical network infrastructures against potential attacks. Ultimately, the success of this project could have far-reaching implications for the field of network security and the protection of vital network infrastructures.
-<br><br>
-
-## Technologies Used⚙️<hr>
-<img align=right width=200px src="https://octodex.github.com/images/daftpunktocat-guy.gif">
-This project was built using the following technologies:
-
-<ui>
-<li> Jupyter notebook 📓
-<li> python 🐍
-<li> sklearn libraries 🧮
-<li> seaborn 🌊
-<li> pandas 🐼
-<li> matplotlib.pyplot 📈
-</ui>
-<br>
-<br>
-
-
-
-## Overview setup📋<hr>
-## <u>Data manipulation </u>
-
-<p align="center" >
-<img width=50% src="https://user-images.githubusercontent.com/78523790/227912704-139e0816-6bdb-4726-84dd-ff9f26f881f9.png"> <br>
-<i>Data relation between Benign and Malignant </i>
+<p align="center">
+  <img src="docs/assets/header.gif" alt="SVM Network IDS: anomaly-based DDoS detection on CSE-CIC-IDS2018 with scikit-learn" width="100%">
 </p>
 
-To clean and prepare the dataset for training and testing, I first load it into the df variable. Then, I replace spaces with underscores and filter rows related to HTTP and HTTPS traffic. Next, I check for null and infinite values and remove them if any exist. I also check the data type of each column and remove the majority of object columns.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
+  <img src="https://img.shields.io/badge/scikit--learn-SVC-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn SVC">
+  <img src="https://img.shields.io/badge/Jupyter-notebook-F37626?logo=jupyter&logoColor=white" alt="Jupyter notebook">
+  <img src="https://img.shields.io/badge/status-learning%20project-lightgrey" alt="Status: learning project">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
+</p>
 
-I change the label data as follows: benign is changed to 0 and DDoS attacks is changed to 1. The original dataset had 2089686 rows with only 576191 of them being labeled as 1. I reduce the number of 0 rows to match the number of 1 rows.
+# Anomaly-Based Network Intrusion Detection with SVM
 
-Next, I create a duplicate dataset with 2000 rows from the previous dataset for training and testing purposes. I convert the dataset to NumPy arrays and test for any infinite or infinite values and replace them if they exist.
+A single Jupyter notebook (`Suport Vector Machine book.ipynb`) that trains a **Support Vector Machine** (scikit-learn `SVC`, RBF kernel) to tell **benign** web traffic from **DDoS (LOIC-HTTP)** traffic, using one day of the public **CSE-CIC-IDS2018** dataset (20 February 2018).
 
-Finally, I divide the data into training and testing sets, allocating 30% of the data for testing, and set the random seed to 42. This process ensures that the dataset is suitable for training and testing my model.
+It is a learning project: the notebook walks through cleaning, a grid search for the best settings, and the usual evaluation charts.
 
-<br>
+<p align="center">
+  <img src="docs/assets/usage.gif" alt="Terminal: pip install -r requirements.txt, then jupyter notebook on the SVM notebook" width="80%">
+</p>
 
-## <u> SVM training setup </u>
+## What the notebook does
 
-For training the SVM model, I used the GridSearchCV function to select the best parameters for training. I chose the rbf kernel and set the parameter grid to the following values: 'C': [0.1, 1, 10, 100] and 'gamma': ['scale', 'auto', 0.1, 1, 10]. I set the number of cross-validation folds to 50 (cv=50), used all available processors for parallel computation (n_jobs=-1), and set the verbosity level to 1 (verbose=1).
+| Step | What happens |
+| --- | --- |
+| Load | Reads `data_4.csv` (the dataset's `02-20-2018.csv`, renamed) with pandas. |
+| Clean | Replaces spaces in column names with `_`, keeps only flows to port 80 or 443 (2,665,877 rows), turns infinite values into NaN and drops any column with NaN, then drops `Timestamp`, `Flow_ID`, `Src_IP` and `Dst_IP`. |
+| Label | Maps `Benign` to `0` and `DDoS attacks-LOIC-HTTP` to `1`. |
+| Balance | Samples benign rows down to the number of DDoS rows (576,191 each) and shuffles. |
+| Subset | Keeps 2,000 rows (`num_data`, adjustable) as `float64`, then splits them 70 / 30 into train and test (`random_state=42`). |
+| Grid search | `GridSearchCV` over `C` = 0.1, 1, 10, 100 and `gamma` = `scale`, `auto`, 0.1, 1, 10 with the RBF kernel and 50-fold cross-validation. |
+| Evaluate | Accuracy, precision, recall, F1, confusion matrix, classification report, ROC curve, precision-recall curve, and F1 for each value of `C`. |
 
-This setup allowed me to efficiently train the SVM model and select the best hyperparameters for optimal performance.
-<br><br>
+## Results (original run)
 
-## Results 🎉<hr>
+> [!NOTE]
+> These numbers and charts are from the original run saved in the notebook. The December 2026 fixes do not change the training steps, but the precision-recall chart title now shows average precision (it showed ROC AUC before). Re-run the notebook to refresh them.
 
-## <u> Grid-Search results </u>
+| Metric (600 test rows) | Value |
+| --- | --- |
+| Best settings | RBF kernel, `C=100`, `gamma='scale'` |
+| Accuracy | 0.955 |
+| Precision (DDoS) | 0.925 |
+| Recall (DDoS) | 0.982 |
+| F1 (DDoS) | 0.953 |
+| Confusion matrix | 302 true benign, 22 benign flagged as DDoS, 5 DDoS missed, 271 DDoS caught |
 
-<table align="center" style="border-collapse: collapse;">
+<table>
   <tr>
-    <td style="border: none; width:50%;"><p align="center"><img width=100% src="https://user-images.githubusercontent.com/78523790/227913062-9cab5829-bba4-4c11-b2f9-80eb9acd7517.png"><br><i>Grid-Search Score</i></p></td>
-    <td style="border: none;"><p align="left">Based on the results of the SVM model training using GridSearchCV, it appears that the best kernel for this dataset is rbf, with the best C value being 100 and the best gamma value being scale.<br><br>The model also achieved high accuracy, with an accuracy score of 0.955. Additionally, the precision score of 0.9249146757679181 indicates that the model had a low rate of false positives, while the recall score of 0.9818840579710145 suggests that the model was effective at identifying true positives. The F1 score of 0.952548330404218 also indicates a good balance between precision and recall.<br><br>Overall, these results demonstrate that the SVM model trained on this dataset using GridSearchCV is effective at detecting network intrusions with high accuracy and minimal false positive
-</p></td>
+    <td align="center"><img src="img/SVM%20gridserch%20scores.png" width="100%"><br><em>Grid search: mean cross-validation score</em></td>
+    <td align="center"><img src="img/confution%20matrix.png" width="100%"><br><em>Confusion matrix</em></td>
+    <td align="center"><img src="img/classification%20report.png" width="100%"><br><em>Classification report</em></td>
   </tr>
-</table>
-
-## <u> Confusion Matrix </u>
-
-<table align="center" style="border-collapse: collapse;">
   <tr>
-    <td style="border: none; width:50%;"><p align="center"><img width=100% src="https://user-images.githubusercontent.com/78523790/227913195-e98e9580-44d3-4fab-a79e-bcc3ada983d0.png"><br><i>Confusion Matrix results</i></p></td>
-    <td style="border: none; "><p align="left">The confusion matrix provided shows that the model made 302 true positive predictions and 271 true negative predictions. It also made 22 false positive predictions and 5 false negative predictions. <br><br>Using this information, we can calculate various performance metrics such as precision, recall, and F1-score. For example, precision can be calculated as the ratio of true positive predictions to the sum of true positive and false positive predictions. In this case, the precision score would be 0.932. Recall can be calculated as the ratio of true positive predictions to the sum of true positive and false negative predictions, which in this case would be 0.982. The F1-score can be calculated as the harmonic mean of precision and recall, resulting in a score of 0.956. <br><br>Overall, the confusion matrix can provide valuable insights into the performance of the model and can be used to calculate various performance metrics that can help to evaluate the effectiveness of the model at detecting network intrusions.</p></td>
+    <td align="center"><img src="img/Roc%20val.png" width="100%"><br><em>ROC curve</em></td>
+    <td align="center"><img src="img/Prescision%20val.png" width="100%"><br><em>Precision-recall curve</em></td>
+    <td align="center"><img src="img/F1%20score.png" width="100%"><br><em>F1 score for each C</em></td>
   </tr>
 </table>
 
+The data overview chart (`img/data analyse.png`) plots flow duration against forward packets for both classes. `img/accuracy vs time.png` shows accuracy against training plus prediction time.
 
-## <u> Classification report </u>
+## Requirements
 
-<p align="center" >
-<img width=80% src="https://user-images.githubusercontent.com/78523790/227913319-2691ad0b-178f-48ea-9f5a-8bb12d0ec5db.png"><br>
-<i>Classification report results</i></p>
+- Python **3.12 or newer** (needed by numpy 2.5 and scikit-learn 1.10)
+- The libraries in [`requirements.txt`](requirements.txt): pandas, numpy, scikit-learn, seaborn, matplotlib and Jupyter Notebook
+- The dataset file `02-20-2018.csv` from CSE-CIC-IDS2018. It is not in this repo.
+- Enough memory to load the whole CSV with pandas (about 7.9 million rows and 84 columns)
 
-The classification report provides a summary of various performance metrics of the model, such as precision, recall, and F1-score, for both the benign traffic (0.0) and the network intrusions (1.0) classes.
+## Setup and usage
 
-For the benign traffic class (0.0), the precision score is 0.98, the recall score is 0.93, and the F1-score is 0.96. This means that the model correctly identified 93% of the benign traffic instances, and out of all the instances that were classified as benign, 98% were actually benign.
+```bash
+# 1. Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
-For the network intrusions class (1.0), the precision score is 0.92, the recall score is 0.98, and the F1-score is 0.95. This means that the model correctly identified 98% of the network intrusion instances, and out of all the instances that were classified as network intrusions, 92% were actually network intrusions.
+# 2. Install the libraries
+pip install -r requirements.txt
 
-The accuracy of the model is 0.95, which means that it correctly classified 95% of the instances in the dataset.
+# 3. Download 02-20-2018.csv and save it next to the notebook as data_4.csv
+#    Kaggle mirror: https://www.kaggle.com/datasets/solarmainframe/ids-intrusion-csv
+#    Original source: https://www.unb.ca/cic/datasets/ids-2018.html
 
-The macro average of precision, recall, and F1-score is 0.95, which is the average of the scores for both classes. The weighted average is 0.96, which takes into account the number of instances in each class.
+# 4. Open the notebook and run all cells
+jupyter notebook "Suport Vector Machine book.ipynb"
+```
 
-Overall, the classification report provides a comprehensive summary of the performance of the model, and can be used to evaluate its effectiveness in identifying network intrusions.
+### Settings you can change in the notebook
 
-<br>
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `num_data` | `2000` | Balanced rows used for training and testing (up to 1,152,382). SVC training time grows fast with this. |
+| `test_size` | `0.3` | Share of rows kept for testing. |
+| `param_grid` | see above | Kernel, `C` and `gamma` values for the grid search. |
+| `cv` | `50` | Cross-validation folds in `GridSearchCV`. |
 
-##  <u> ROC curve, Precision-Recall curve and F1-score </u> 
+## Project layout
 
-<table style="border: none; margin: auto;">
-  <tr style="border: none;">
-    <td style="border: none; text-align: center;">
-      <img width="100%" src="https://user-images.githubusercontent.com/78523790/227913534-97e591b5-86c8-459e-9ddb-6d00465bfd47.png">
-    </td>
-    <td style="border: none; text-align: center;">
-      <img width="100%" src="https://user-images.githubusercontent.com/78523790/227913640-bed4e4b2-6850-4f24-84b8-8a24f68bce85.png">
-    </td>
-    <td style="border: none; text-align: center;">
-      <img width="100%" src="https://user-images.githubusercontent.com/78523790/227913712-546dc0a0-3b45-459f-91ab-7900caa307db.png">
-    </td>
-  </tr>
-  <tr style="border: none;">
-    <td style="border: none; text-align: center;"><i>ROC Curve</i></td>
-    <td style="border: none; text-align: center;"><i>Precision Recall curve</i></td>
-    <td style="border: none; text-align: center;"><i>F1 score</i></td>
-  </tr>
-</table>
-<br>
+```text
+.
+├── Suport Vector Machine book.ipynb   # the whole project
+├── requirements.txt                   # library versions for the notebook
+├── img/                               # charts and a screenshot from the original run
+├── docs/assets/                       # README GIFs
+├── CLAUDE.md                          # rules for AI agents working on this repo
+└── LICENSE                            # MIT
+```
 
-The SVM model was trained using the Radial Basis Function (RBF) kernel with the regularization parameter (C) set to 100 and the gamma parameter set to 'scale'. The model was trained using gridserchcv to select the best hyperparameters, where C was chosen from [0.1, 1, 10, 100] and gamma was chosen from ['scale', 'auto', 0.1, 1, 10]. The cross-validation was set to 50 and n_jobs=-1 with verbose=1.
+## Known limits
 
-The confusion matrix shows that there were 302 true negative (TN) cases and 271 true positive (TP) cases in the dataset, with 22 false negative (FN) cases and 5 false positive (FP) cases. The F1 score of the SVM model on the test set is 0.95, indicating a high level of performance in correctly predicting the target variable.
+- Features are not scaled before the SVM is trained. A `StandardScaler` example sits at the end of the notebook but is not used by the model.
+- The test set is 600 rows from one day of traffic and one attack type, so the scores say little about other attacks or networks.
+- The notebook's opening text calls SVM "Long Short Term Memory"; that is a copy slip from the LSTM version.
 
-The ROC curve shows that the SVM model has a high TPR, meaning it is able to correctly identify a high proportion of positive instances in the dataset. However, the FPR values are not negligible, indicating that the model may have some difficulty in correctly classifying negative instances.
+## Security and data notes
 
-The model achieved an accuracy score of 0.955, indicating that it was able to classify 95.5% of the test data correctly. The precision and recall scores were also high, with values of 0.9249 and 0.9819 respectively. This suggests that the model was able to accurately identify both positive and negative cases in the test data.
+- The dataset is public research data. IP addresses in the saved outputs belong to that dataset's lab network.
+- No credentials, keys or personal data are needed or stored. `data_4.csv` and other CSV files are git-ignored.
 
-The F1 score was also used to evaluate the impact of the hyperparameter C on the model's performance. For a small value of C (0.1), the model has a lower F1 score of 0.74, indicating that the model's performance is poorer when it is underfitting. As the value of C increases to 1, the F1 score improves to 0.76, indicating better performance. The F1 score continues to increase as C increases, with the highest F1 score of 0.95 achieved at C = 100. This suggests that the model's performance continues to improve as it becomes more complex, with a high level of regularization at small C values resulting in poor performance.
+## Related
 
-Overall, the SVM model using RBF kernel with C=100 and gamma=scale appears to be a good model for this dataset, with high accuracy, precision, recall, and F1 score. However, it is important to note that the results may not generalize to other datasets, and further testing and validation may be necessary.
+- Same dataset with an LSTM network: [Anomaly-Based-NID-using-LSTM](https://github.com/DuseTrive/Anomaly-Based-NID-using-LSTM)
 
-<br>
+## License
 
-## Conclusion 🔍✅🎉<hr>
-
-Based on the results of the SVM model trained on the dataset, it can be concluded that the RBF kernel with hyperparameters C=100 and gamma=scale is an effective choice for this problem. The model achieved an accuracy score of 0.96 on the test data, with high precision and recall scores. The confusion matrix also shows that the model was able to accurately classify most of the test data.
-
-The ROC curve suggests that the model has a high true positive rate, indicating that it is able to correctly identify a high proportion of positive instances in the dataset. However, the false positive rate values are not negligible, suggesting that the model may have some difficulty in correctly classifying negative instances.
-
-The F1 score of the model on the test set is 0.95, indicating a high level of performance in correctly predicting the target variable. The impact of the hyperparameter C on the model's F1 score was also evaluated, and it was found that increasing the value of C improved the model's performance.
-
-Overall, the SVM model with RBF kernel and hyperparameters C=100 and gamma=scale appears to be a good choice for this dataset. However, it is important to note that the results may not generalize to other datasets, and further testing and validation may be necessary.
-
-<br>
-
-## Credits 👏 <hr>
-
-This project was developed by [Your Name] as a personal project without a supervisor. The following Python libraries were used for data processing, visualization, and machine learning:
-
-pandas (v1.3.4) - Data manipulation and analysis
-glob - File path management
-numpy (v1.21.4) - Numerical computing
-seaborn (v0.11.2) - Data visualization
-matplotlib (v3.4.3) - Plotting and visualization
-scikit-learn (v1.0) - Machine learning framework
-The dataset used in this project is the CSE-CIC-IDS 2018 dataset, which was obtained from Kaggle. The dataset contains network traffic data that has been labeled as either normal or malicious. The dataset was preprocessed using the Python libraries mentioned above.
-
-The machine learning model used in this project is the Support Vector Machine (SVM) algorithm with Radial Basis Function (RBF) kernel. The SVM model was trained and evaluated using scikit-learn. The performance of the model was evaluated using various metrics such as accuracy, precision, recall, F1 score, and ROC curve.
-
-Overall, this project serves as an example of using machine learning algorithms to classify network traffic as either normal or malicious. The insights gained from this project can be used to improve network security and prevent cyber attacks.
-
-<br>
-
-## License 📄 <hr>
-This project is licensed under the MIT License.
+MIT. See [LICENSE](LICENSE).
