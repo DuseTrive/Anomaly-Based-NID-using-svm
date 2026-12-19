@@ -1,1 +1,11 @@
-./data_4.csv
+# Dataset (download it yourself, see README)
+data_4.csv
+*.csv
+
+# Python and Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
